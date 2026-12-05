@@ -1,0 +1,26 @@
+# Local and generated files must not be published.
+/run*/
+**/run[0-9]*/
+**/run[0-9]*-driver.stdout
+out/
+build*/
+__pycache__/
+*.pyc
+*.o
+*.a
+*.so
+*.elf
+*.dylib
+*.patched
+*.private
+*.log
+*.ipsw
+*.img
+*.dmg
+*.zip
+*.tar*
+dyld.orig
+dyld_shared_cache*
+launchd.ios
+*.sock
+.env*
