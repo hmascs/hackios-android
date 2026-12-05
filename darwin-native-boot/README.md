@@ -135,8 +135,18 @@ expected in '/usr/lib/libSystem.B.dylib'
 - `llvm-install-name-tool` 改 install name：`unsupported load command (cmd=0x1e)`。
 - 再导出包装库：`ld64.lld` 报 `libSystem 是 macOS 平台，与 iOS 目标冲突`。
 
-可行的下一步：改 `launchd` **私有副本**里那条 chained-fixup 导入记录（把库序号指向自建库，
-或给 shim 增加一条 `LC_LOAD_DYLIB`）。这类改动只碰私有副本，不动原始固件。
+**已验证的突破口（本轮实测）**：把 `launchd` 私有副本里 chained-fixup 导入记录的
+`lib_ordinal` 改成 `0xFE`（flat lookup），再配合 `DYLD_INSERT_LIBRARIES` 注入自建 shim，
+符号就能被解析。实测按顺序推进了 4 个缺失符号：
+
+```
+__os_feature_enabled_impl → __os_log_simple_reinit_4launchd → __os_log_simple_send
+→ __os_trace_update_with_datavolume_4launchd → _ccder_blob_decode_len
+```
+
+要点：Mach-O 符号名比 C 标识符多一个前导下划线（C 里写 `_os_feature_enabled_impl`
+才能导出 `__os_feature_enabled_impl`），写错就会一直报 not found。
+这类改动只碰私有副本，不动原始固件。
 
 ---
 
